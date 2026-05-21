@@ -1,0 +1,323 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  TEACHER
+  STUDENT
+}
+
+enum MissionStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ChallengeType {
+  QUIZ
+  PUZZLE
+  OPEN_RESPONSE
+}
+
+enum XPSourceType {
+  MISSION
+  CHALLENGE
+  BONUS
+  STREAK
+}
+
+enum InventoryItemType {
+  BADGE
+  SKIN
+  MASCOT
+}
+
+enum RewardRarity {
+  COMMON
+  RARE
+  EPIC
+  LEGENDARY
+}
+
+enum MasteryBand {
+  RISK
+  BUILDING
+  READY
+  ADVANCED
+}
+
+enum AdaptiveChallengeKind {
+  BASE
+  REINFORCEMENT
+  BONUS
+}
+
+model User {
+  id             String            @id @default(cuid())
+  email          String            @unique
+  name           String
+  passwordHash   String
+  role           UserRole
+  schoolId       String
+  school         School            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  teacherProfile TeacherProfile?
+  studentProfile StudentProfile?
+  xpTransactions XPTransaction[]
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([schoolId, role])
+}
+
+model School {
+  id         String      @id @default(cuid())
+  name       String
+  slug       String      @unique
+  classrooms Classroom[]
+  users      User[]
+  missions   Mission[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
+model Classroom {
+  id               String            @id @default(cuid())
+  name             String
+  grade            String
+  schoolId         String
+  teacherProfileId String
+  school           School            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  teacherProfile   TeacherProfile    @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
+  students         StudentProfile[]
+  missions         Mission[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+}
+
+model TeacherProfile {
+  id         String      @id @default(cuid())
+  userId     String      @unique
+  headline   String?
+  avatarSeed String?
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classrooms Classroom[]
+  missions   Mission[]   @relation("MissionAuthor")
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
+model StudentProfile {
+  id                 String                   @id @default(cuid())
+  userId             String                   @unique
+  classroomId        String
+  codename           String
+  level              Int                      @default(1)
+  totalXP            Int                      @default(0)
+  streakDays         Int                      @default(0)
+  currentCorrectStreak Int                    @default(0)
+  energy             Int                      @default(7)
+  coins              Int                      @default(0)
+  avatarSeed         String?
+  energyUpdatedAt    DateTime                 @default(now())
+  lastDailyActiveAt  DateTime?
+  user               User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classroom          Classroom                @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  missionProgress    StudentMissionProgress[]
+  xpTransactions     XPTransaction[]
+  challengeAttempts  ChallengeAttempt[]
+  inventoryItems     InventoryItem[]
+  achievements       StudentAchievement[]
+  topicMasteries     StudentTopicMastery[]
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+
+  @@index([classroomId])
+}
+
+model Mission {
+  id               String                   @id @default(cuid())
+  title            String
+  slug             String                   @unique
+  subject          String
+  description      String
+  narrative        String                   @default("")
+  status           MissionStatus            @default(DRAFT)
+  xpReward         Int
+  schoolId         String
+  classroomId      String
+  teacherProfileId String
+  school           School                   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  classroom        Classroom                @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  teacherProfile   TeacherProfile           @relation("MissionAuthor", fields: [teacherProfileId], references: [id], onDelete: Cascade)
+  challenges       Challenge[]
+  progressRecords  StudentMissionProgress[]
+  attempts         ChallengeAttempt[]
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+}
+
+model Challenge {
+  id          String        @id @default(cuid())
+  missionId   String
+  title       String
+  topic       String        @default("geral")
+  prompt      String
+  promptLite  String?
+  explanation String?
+  explanationLite String?
+  options     Json?
+  correctAnswer String?
+  rewardCoins Int           @default(0)
+  complexityLevel Int       @default(3)
+  adaptiveKind AdaptiveChallengeKind @default(BASE)
+  parentChallengeId String?
+  type        ChallengeType
+  orderIndex  Int
+  xpReward    Int
+  mission     Mission       @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  attempts    ChallengeAttempt[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([missionId, orderIndex])
+}
+
+model StudentMissionProgress {
+  id               String         @id @default(cuid())
+  studentProfileId String
+  missionId        String
+  progressPercent  Int            @default(0)
+  currentStage     Int            @default(1)
+  completedAt      DateTime?
+  lastCheckpoint   String?
+  studentProfile   StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  mission          Mission        @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@unique([studentProfileId, missionId])
+}
+
+model XPTransaction {
+  id               String         @id @default(cuid())
+  userId           String
+  studentProfileId String?
+  amount           Int
+  sourceType       XPSourceType
+  sourceLabel      String
+  occurredAt       DateTime       @default(now())
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  studentProfile   StudentProfile? @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  @@index([userId, occurredAt])
+  @@index([studentProfileId, occurredAt])
+}
+
+model ChallengeAttempt {
+  id               String         @id @default(cuid())
+  studentProfileId String
+  challengeId      String
+  missionId        String
+  attemptNumber    Int            @default(1)
+  selectedAnswer   String
+  isCorrect        Boolean
+  xpEarned         Int            @default(0)
+  coinsEarned      Int            @default(0)
+  responseTimeMs   Int?
+  errorStreakAtTime Int           @default(0)
+  adaptationSnapshot String?
+  reviewCompletedAt DateTime?
+  reviewEnergyRecovered Int       @default(0)
+  answeredAt       DateTime       @default(now())
+  studentProfile   StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  challenge        Challenge      @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  mission          Mission        @relation(fields: [missionId], references: [id], onDelete: Cascade)
+
+  @@index([studentProfileId, challengeId, answeredAt])
+  @@unique([studentProfileId, challengeId, attemptNumber])
+  @@index([missionId, answeredAt])
+}
+
+model StudentTopicMastery {
+  id                 String       @id @default(cuid())
+  studentProfileId   String
+  subject            String
+  topic              String
+  currentDifficulty  Int          @default(3)
+  masteryBand        MasteryBand  @default(BUILDING)
+  attemptsCount      Int          @default(0)
+  correctCount       Int          @default(0)
+  currentCorrectStreak Int        @default(0)
+  wrongStreak        Int          @default(0)
+  bestCorrectStreak  Int          @default(0)
+  averageResponseMs  Int          @default(0)
+  lastPracticedAt    DateTime?
+  studentProfile     StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([studentProfileId, subject, topic])
+  @@index([subject, topic, masteryBand])
+}
+
+model InventoryItem {
+  id               String           @id @default(cuid())
+  studentProfileId String
+  rewardCatalogId  String?
+  type             InventoryItemType
+  rarity           RewardRarity     @default(COMMON)
+  name             String
+  slug             String
+  description      String
+  color            String?
+  equipped         Boolean          @default(false)
+  unlockedAt       DateTime         @default(now())
+  studentProfile   StudentProfile   @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  rewardCatalog    RewardCatalog?   @relation(fields: [rewardCatalogId], references: [id], onDelete: SetNull)
+
+  @@unique([studentProfileId, slug])
+  @@index([studentProfileId, type])
+}
+
+model RewardCatalog {
+  id            String                @id @default(cuid())
+  slug          String                @unique
+  type          InventoryItemType
+  rarity        RewardRarity          @default(COMMON)
+  name          String
+  description   String
+  color         String?
+  coinCost      Int                   @default(0)
+  purchasable   Boolean               @default(true)
+  inventoryItems InventoryItem[]
+  achievements  AchievementDefinition[]
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+}
+
+model AchievementDefinition {
+  id             String               @id @default(cuid())
+  code           String               @unique
+  name           String
+  description    String
+  rewardCatalogId String?
+  rewardCatalog  RewardCatalog?       @relation(fields: [rewardCatalogId], references: [id], onDelete: SetNull)
+  studentAwards  StudentAchievement[]
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+}
+
+model StudentAchievement {
+  id                      String                 @id @default(cuid())
+  studentProfileId        String
+  achievementDefinitionId String
+  unlockedAt              DateTime               @default(now())
+  studentProfile          StudentProfile         @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  achievementDefinition   AchievementDefinition  @relation(fields: [achievementDefinitionId], references: [id], onDelete: Cascade)
+
+  @@unique([studentProfileId, achievementDefinitionId])
+  @@index([studentProfileId, unlockedAt])
+}

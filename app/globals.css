@@ -1,0 +1,505 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg-base: #07111f;
+  --bg-elevated: #0b1220;
+  --bg-surface: rgba(10, 18, 33, 0.82);
+  --bg-surface-strong: rgba(13, 24, 43, 0.96);
+  --bg-soft: rgba(255, 255, 255, 0.06);
+  --line-soft: rgba(160, 199, 255, 0.12);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --ink-soft: rgba(229, 238, 255, 0.74);
+  --ink-muted: rgba(194, 212, 235, 0.56);
+  --glow-blue: rgba(60, 178, 255, 0.28);
+  --glow-purple: rgba(162, 109, 255, 0.2);
+  --glow-green: rgba(90, 255, 188, 0.16);
+  --glow-yellow: rgba(255, 204, 92, 0.18);
+  --shadow-premium:
+    0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 24px 70px rgba(1, 6, 16, 0.45),
+    0 6px 18px rgba(5, 15, 31, 0.3);
+}
+
+* {
+  scrollbar-color: rgba(102, 187, 255, 0.32) transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply min-h-screen bg-[#07111f] text-white font-body antialiased;
+  background:
+    radial-gradient(circle at 15% 18%, rgba(46, 159, 255, 0.22), transparent 22%),
+    radial-gradient(circle at 82% 10%, rgba(149, 92, 255, 0.18), transparent 26%),
+    radial-gradient(circle at 54% 120%, rgba(67, 226, 164, 0.12), transparent 34%),
+    linear-gradient(180deg, #09111f 0%, #07101b 38%, #08131f 100%);
+}
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+body::before {
+  opacity: 0.34;
+  background-image:
+    linear-gradient(rgba(120, 177, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 177, 255, 0.08) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(circle at center, black 35%, transparent 92%);
+}
+
+body::after {
+  opacity: 0.18;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.8) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 72% 24%, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 44% 82%, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.6) 0 1px, transparent 1.5px);
+  background-size: 220px 220px, 280px 280px, 300px 300px, 260px 260px;
+  animation: drift 18s linear infinite;
+}
+
+::selection {
+  background: rgba(89, 180, 255, 0.36);
+  color: white;
+}
+
+.panel {
+  @apply rounded-[32px] border backdrop-blur-xl;
+  border-color: var(--line-soft);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04)),
+    linear-gradient(180deg, rgba(10, 18, 33, 0.82), rgba(9, 16, 30, 0.96));
+  box-shadow: var(--shadow-premium);
+}
+
+.panel-dark {
+  @apply rounded-[34px] border text-white shadow-glow backdrop-blur-xl;
+  border-color: rgba(149, 196, 255, 0.14);
+  background:
+    radial-gradient(circle at 14% 18%, rgba(255, 202, 89, 0.18), transparent 18%),
+    radial-gradient(circle at 84% 18%, rgba(60, 178, 255, 0.18), transparent 24%),
+    radial-gradient(circle at 50% 100%, rgba(110, 90, 255, 0.18), transparent 30%),
+    linear-gradient(145deg, #0b1528 0%, #0c1830 45%, #0f1d39 100%);
+}
+
+.panel-warm {
+  @apply rounded-[32px] border text-white shadow-glow backdrop-blur-xl;
+  border-color: rgba(255, 210, 126, 0.18);
+  background:
+    radial-gradient(circle at top right, rgba(255, 194, 73, 0.26), transparent 32%),
+    linear-gradient(180deg, rgba(41, 28, 10, 0.92), rgba(24, 18, 11, 0.98));
+}
+
+.panel-sky {
+  @apply rounded-[32px] border text-white shadow-glow backdrop-blur-xl;
+  border-color: rgba(90, 184, 255, 0.18);
+  background:
+    radial-gradient(circle at top left, rgba(76, 179, 255, 0.24), transparent 26%),
+    linear-gradient(180deg, rgba(11, 28, 47, 0.94), rgba(8, 20, 36, 0.98));
+}
+
+.pill {
+  @apply inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold text-white backdrop-blur-md;
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.84);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.button-primary {
+  @apply inline-flex items-center justify-center rounded-full px-6 py-3 font-semibold text-white transition duration-300 hover:-translate-y-0.5;
+  background-image: linear-gradient(135deg, #1b7dff 0%, #6557ff 52%, #31c7ff 100%);
+  box-shadow:
+    0 16px 34px rgba(29, 116, 255, 0.34),
+    0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+}
+
+.button-primary:hover {
+  box-shadow:
+    0 20px 40px rgba(29, 116, 255, 0.42),
+    0 0 0 1px rgba(255, 255, 255, 0.16) inset;
+}
+
+.button-secondary {
+  @apply inline-flex items-center justify-center rounded-full border px-6 py-3 font-semibold text-white transition duration-300 hover:-translate-y-0.5;
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 10px 26px rgba(4, 10, 22, 0.28);
+}
+
+.button-secondary:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.quest-grid {
+  background-image:
+    linear-gradient(rgba(130, 184, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(130, 184, 255, 0.08) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.card-lift {
+  @apply transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_26px_44px_rgba(2,10,24,.34)];
+}
+
+.tiny-label {
+  @apply text-[11px] font-bold uppercase tracking-[0.26em] text-white;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.section-title {
+  @apply font-display text-4xl font-black tracking-[-0.05em] text-white;
+}
+
+.stat-chip {
+  @apply inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-white;
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.glow-dot {
+  box-shadow: 0 0 0 6px rgba(255, 204, 92, 0.16), 0 0 32px rgba(255, 204, 92, 0.3);
+}
+
+.glass-orb {
+  @apply absolute rounded-full blur-3xl;
+}
+
+.surface-highlight {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)),
+    rgba(255, 255, 255, 0.03);
+}
+
+.soft-text {
+  color: var(--ink-soft);
+}
+
+.muted-text {
+  color: var(--ink-muted);
+}
+
+.xp-badge {
+  @apply inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-[#ffe2a4];
+  border-color: rgba(255, 202, 89, 0.14);
+  background: rgba(255, 202, 89, 0.1);
+}
+
+.floaty {
+  animation: floaty 5.2s ease-in-out infinite;
+}
+
+.floaty-delay {
+  animation: floaty 7s ease-in-out infinite;
+}
+
+.pulse-soft {
+  animation: pulseSoft 2.6s ease-in-out infinite;
+}
+
+.ambient-shift {
+  animation: ambientShift 12s ease-in-out infinite alternate;
+}
+
+.login-scene {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 14% 18%, rgba(93, 205, 255, 0.24), transparent 24%),
+    radial-gradient(circle at 82% 14%, rgba(153, 102, 255, 0.2), transparent 28%),
+    radial-gradient(circle at 50% 82%, rgba(73, 224, 196, 0.12), transparent 34%),
+    linear-gradient(135deg, rgba(10, 20, 37, 0.94), rgba(8, 16, 30, 0.98));
+}
+
+.login-scene::before,
+.login-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.login-scene::before {
+  opacity: 0.38;
+  background-image:
+    linear-gradient(rgba(145, 197, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(145, 197, 255, 0.08) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: radial-gradient(circle at 48% 45%, black 36%, transparent 100%);
+}
+
+.login-scene::after {
+  opacity: 0.2;
+  mix-blend-mode: screen;
+  background-image:
+    radial-gradient(circle at 16% 24%, rgba(255, 255, 255, 0.9) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 72% 16%, rgba(255, 255, 255, 0.8) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 42% 74%, rgba(255, 255, 255, 0.85) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 88% 68%, rgba(255, 255, 255, 0.72) 0 1px, transparent 1.6px);
+  background-size: 210px 210px, 260px 260px, 320px 320px, 250px 250px;
+  animation: drift 20s linear infinite;
+}
+
+.login-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  pointer-events: none;
+  opacity: 0.78;
+}
+
+.login-shell {
+  position: relative;
+  overflow: hidden;
+  border-radius: 40px;
+  border: 1px solid rgba(177, 214, 255, 0.12);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02)),
+    linear-gradient(135deg, rgba(10, 18, 34, 0.78), rgba(7, 14, 27, 0.9));
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 36px 120px rgba(1, 7, 20, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(18px);
+}
+
+.login-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid rgba(170, 215, 255, 0.14);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03)),
+    linear-gradient(160deg, rgba(16, 29, 54, 0.88), rgba(9, 18, 35, 0.96));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 22px 55px rgba(2, 9, 22, 0.35);
+}
+
+.login-card::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), transparent 40%, transparent 60%, rgba(255, 255, 255, 0.04));
+  pointer-events: none;
+}
+
+.login-card::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.56), transparent);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.login-stat-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 44px rgba(2, 8, 18, 0.24);
+}
+
+.login-stat-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 36%);
+  pointer-events: none;
+}
+
+.login-form-panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 34px;
+  border: 1px solid rgba(188, 226, 255, 0.18);
+  background:
+    radial-gradient(circle at top right, rgba(105, 202, 255, 0.18), transparent 22%),
+    radial-gradient(circle at bottom left, rgba(160, 111, 255, 0.16), transparent 28%),
+    linear-gradient(180deg, rgba(15, 27, 50, 0.9), rgba(8, 16, 30, 0.96));
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 30px 100px rgba(0, 6, 18, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(24px);
+}
+
+.login-form-panel::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.08), transparent 32%, transparent 68%, rgba(255, 255, 255, 0.04)),
+    radial-gradient(circle at 88% 16%, rgba(255, 255, 255, 0.1), transparent 18%);
+  pointer-events: none;
+}
+
+.login-segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  border-radius: 24px;
+  border: 1px solid rgba(189, 226, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.5rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.login-segment-active {
+  position: absolute;
+  inset: 0.5rem;
+  width: calc(50% - 0.25rem);
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, rgba(113, 206, 255, 0.94), rgba(123, 104, 255, 0.92)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
+  box-shadow:
+    0 12px 32px rgba(76, 145, 255, 0.34),
+    0 0 0 1px rgba(255, 255, 255, 0.18) inset;
+}
+
+.login-input {
+  width: 100%;
+  border-radius: 20px;
+  border: 1px solid rgba(176, 215, 255, 0.12);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04));
+  color: white;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 12px 28px rgba(2, 8, 20, 0.14);
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background 180ms ease,
+    transform 180ms ease;
+}
+
+.login-input::placeholder {
+  color: rgba(220, 234, 255, 0.42);
+}
+
+.login-input:hover {
+  border-color: rgba(184, 223, 255, 0.2);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+}
+
+.login-input:focus {
+  outline: none;
+  border-color: rgba(121, 204, 255, 0.8);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.06));
+  box-shadow:
+    0 0 0 4px rgba(68, 180, 255, 0.14),
+    0 18px 40px rgba(12, 70, 163, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform: translateY(-1px);
+}
+
+.login-cta {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+  background-image: linear-gradient(135deg, #42c8ff 0%, #586bff 45%, #8f6fff 100%);
+  box-shadow:
+    0 18px 40px rgba(62, 122, 255, 0.38),
+    0 0 0 1px rgba(255, 255, 255, 0.14) inset,
+    0 0 42px rgba(92, 182, 255, 0.22);
+}
+
+.login-cta::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 40%);
+  pointer-events: none;
+}
+
+.login-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.3) 46%, transparent 68%);
+  transform: translateX(-120%);
+  transition: transform 320ms ease;
+}
+
+.login-cta:hover::after {
+  transform: translateX(120%);
+}
+
+.login-cta:hover {
+  box-shadow:
+    0 22px 46px rgba(62, 122, 255, 0.44),
+    0 0 0 1px rgba(255, 255, 255, 0.16) inset,
+    0 0 54px rgba(92, 182, 255, 0.28);
+}
+
+.login-cta:disabled {
+  opacity: 0.82;
+}
+
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pulseSoft {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(60, 178, 255, 0.12),
+      0 18px 30px rgba(4, 10, 22, 0.22);
+  }
+  50% {
+    box-shadow:
+      0 0 0 10px rgba(60, 178, 255, 0.03),
+      0 20px 36px rgba(4, 10, 22, 0.28);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-18px, 14px, 0);
+  }
+}
+
+@keyframes ambientShift {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.04) translate3d(8px, -12px, 0);
+  }
+}
